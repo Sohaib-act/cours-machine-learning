@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graphe de connaissances — Cours de Machine Learning</title>
+<meta name="description" content="Carte interactive des concepts du cours de Machine Learning : prérequis, variantes, mesures et remèdes, avec renvoi vers chaque diapo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--paper:#F6F7F9;--panel:#fff;--ink:#172131;--muted:#586374;--rule:#DCE1E8;--grid:#ECEFF3;--blue:#1F5FD1;
+ --f-sans:"IBM Plex Sans","Segoe UI",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--f-sans);display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--blue)}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--paper)}
+header h1{font-size:1.05rem;margin:0;font-weight:700;letter-spacing:-.01em}
+header .sub{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sp{flex:1}
+.btn{border:1px solid var(--rule);background:var(--panel);border-radius:7px;padding:6px 12px;font:inherit;font-size:.86rem;color:var(--ink);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+input[type=search]{border:1px solid var(--rule);border-radius:7px;padding:6px 12px;font:inherit;font-size:.88rem;width:230px;background:#fff}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px;border-bottom:1px solid var(--rule);background:#fff;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rule);border-radius:999px;padding:3px 11px;font:inherit;font-size:.8rem;background:#fff;color:var(--ink);cursor:pointer;user-select:none}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.38}
+.bar .lab{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:2px}
+.kinds{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto;font-size:.78rem;color:var(--muted)}
+.kinds span{display:inline-flex;align-items:center;gap:6px}
+.kinds svg{width:26px;height:8px}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0;background:radial-gradient(circle,#dfe4eb 1px,transparent 1px) 0 0/22px 22px,var(--paper)}
+svg#g{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+svg#g.pan{cursor:grabbing}
+.edge{stroke-width:1.1;fill:none;opacity:.5}
+.edge.dim{opacity:.07}
+.edge.hi{opacity:1;stroke-width:2}
+.node circle{stroke:#fff;stroke-width:2;cursor:pointer}
+.node text{font-size:12.5px;font-family:var(--f-sans);fill:var(--ink);paint-order:stroke;stroke:#F6F7F9;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;font-weight:500}
+.node.dim{opacity:.12}
+.node.sel circle{stroke:var(--ink);stroke-width:3}
+.node.match circle{stroke:#000;stroke-width:3}
+.node.hide,.edge.hide{display:none}
+#panel{width:340px;max-width:42vw;border-left:1px solid var(--rule);background:#fff;overflow:auto;padding:18px 18px 28px}
+#panel h2{margin:6px 0 4px;font-size:1.2rem;line-height:1.2}
+#panel .tag{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;display:inline-block;padding:2px 9px;border-radius:999px;color:#fff}
+#panel p{margin:8px 0}
+#panel h3{font-size:.72rem;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 6px;font-weight:500}
+#panel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#panel li button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:.9rem;width:100%}
+#panel li button:hover .n{text-decoration:underline;color:var(--blue)}
+#panel li button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#panel li .k{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);min-width:7.2em;flex:none}
+.open{display:inline-block;margin-top:6px}
+.hint{color:var(--muted);font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats div{background:var(--grid);border-radius:8px;padding:8px 10px;text-align:center}
+.stats b{display:block;font-size:1.3rem}
+.stats span{font-size:.72rem;color:var(--muted)}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoom .btn{width:36px;height:36px;padding:0;font-size:1.1rem;line-height:1}
+@media(max-width:820px){main{flex-direction:column}#panel{width:auto;max-width:none;max-height:42vh;border-left:0;border-top:1px solid var(--rule)}.kinds{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="sub">Cours de Machine Learning</div><h1>Graphe de connaissances</h1></div>
+  <span class="sp"></span>
+  <input type="search" id="q" placeholder="Chercher un concept…" aria-label="Chercher un concept" autocomplete="off">
+  <button class="btn" id="reset" type="button">Recentrer</button>
+  <a class="btn" href="index.html">← Retour au cours</a>
+</header>
+<div class="bar" id="bar"><span class="lab">Familles</span></div>
+<main>
+  <div id="stage">
+    <svg id="g" role="img" aria-label="Graphe des concepts du cours"><defs id="defs"></defs><g id="vp"><g id="eg"></g><g id="ng"></g></g></svg>
+    <div class="zoom"><button class="btn" id="zin" aria-label="Zoom avant">+</button><button class="btn" id="zout" aria-label="Zoom arrière">−</button></div>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+
+<script>
+/* Nœud : [id, libellé, chapitre, id de diapo, définition courte]
+   Arête : [source, cible, genre] — p prérequis, v variante de, e évalue, c corrige, l limite */
+const FAM={
+ F:{n:"Fondements",c:"#1F5FD1"},
+ R:{n:"Régressions",c:"#D2601A"},
+ E:{n:"Évaluation",c:"#0E8FA6"},
+ A:{n:"Algorithmes supervisés",c:"#11865D"},
+ U:{n:"Non supervisé",c:"#7A4FCF"},
+ N:{n:"Réseaux de neurones",c:"#C62A43"}
+};
+const famOf=ch=>({1:"F",2:"R",3:"R",4:"E",10:"E",5:"A",6:"A",7:"A",8:"A",9:"A",11:"U",12:"U",13:"N"})[ch];
+const KIND={
+ p:{n:"prérequis",col:"#6B7686",dash:"",out:"prérequis de",in:"a pour prérequis"},
+ v:{n:"variante de",col:"#1F5FD1",dash:"",out:"variante de",in:"a pour variante"},
+ e:{n:"évalue",col:"#11865D",dash:"5 3",out:"évalue",in:"est évalué par"},
+ c:{n:"corrige",col:"#D2601A",dash:"2 3",out:"corrige",in:"est corrigé par"},
+ l:{n:"limite",col:"#C62A43",dash:"7 3 1.5 3",out:"limite",in:"est limité par"}
+};
+const N=[
+["ml","Machine Learning",1,"c1-s-nest","Faire apprendre une règle à partir d'exemples plutôt que de l'écrire à la main. Sous-ensemble de l'IA, qui contient le deep learning."],
+["sup","Apprentissage supervisé",1,"c1-s-sup","Apprendre à partir d'exemples étiquetés : chaque observation vient avec la bonne réponse."],
+["unsup","Apprentissage non supervisé",1,"c1-s-uns","Trouver une structure (groupes, axes) dans des données sans étiquettes."],
+["rl","Apprentissage par renforcement",1,"c1-s-rl","Apprendre par essais et récompenses en interagissant avec un environnement."],
+["model","Modèle et paramètres",1,"c1-s-model","Une fonction ŷ = f(x ; θ) avec des boutons de réglage (les paramètres) que l'entraînement ajuste."],
+["feat","Features et cible",1,"c1-s-vocab","Les colonnes d'entrée (features) servent à prédire la colonne cible. Une ligne est une observation."],
+["enc","Encodage en nombres",1,"c1-s-enc","Un modèle ne lit que des nombres : catégories, texte et dates doivent être encodés."],
+["dq","Qualité des données",1,"c1-s-qual","Valeurs manquantes, doublons, aberrations : des données imparfaites font des modèles imparfaits."],
+["classif","Classification",1,"c1-s-kinds","Prédire une classe (spam / pas spam, bénin / malin)."],
+["regr","Régression",1,"c1-s-kinds","Prédire un nombre (un prix, une température)."],
+["split","Train / validation / test",1,"c1-s-split","Apprendre sur le train, choisir sur la validation, juger une seule fois sur le test."],
+["leak","Fuite de données",1,"c1-s-leak","Quand de l'information du test contamine l'entraînement : le score devient trop beau pour être vrai."],
+["overfit","Sur- / sous-apprentissage",1,"c1-s-fit","Le sur-apprentissage mémorise le bruit ; le sous-apprentissage est trop simple pour saisir le signal."],
+["biasvar","Biais et variance",1,"c1-s-bv","Deux sources d'erreur : un modèle trop rigide (biais) ou trop sensible à l'échantillon (variance)."],
+["baseline","Baseline",1,"c1-s-base","Modèle naïf de référence (prédire la moyenne ou la classe majoritaire). Un score n'a de sens que comparé à elle."],
+
+["linreg","Régression linéaire",2,"c2-s-line","Une droite (ou un hyperplan) ŷ = w·x + b ajustée en minimisant l'erreur quadratique."],
+["mse","MAE, MSE, RMSE",2,"c2-s-metrics","Manières de résumer l'erreur d'une régression, dans l'unité de y ou au carré."],
+["r2","R²",2,"c2-s-r2","Part de la variabilité de y expliquée par le modèle ; 0 = pas mieux que la moyenne."],
+["resid","Résidus",2,"c2-s-resid","Écarts y − ŷ. Les lire permet de diagnostiquer un modèle (structure restante, variance non constante)."],
+["cost","Fonction de coût",2,"c2-s-cost","Le nombre que l'entraînement cherche à minimiser : un paysage dans l'espace des paramètres."],
+["normal","Équation normale",2,"c2-s-normal","Formule exacte qui donne les meilleurs paramètres de la régression linéaire en un calcul."],
+["gd","Descente de gradient",2,"c2-s-gd1","Descendre pas à pas le paysage du coût en suivant l'opposé de la pente."],
+["lr","Taux d'apprentissage",2,"c2-s-gd1","Taille des pas de la descente : trop petit, c'est lent ; trop grand, on diverge."],
+["sgd","Batch, SGD, mini-batch",2,"c2-s-sgd","Combien d'exemples utiliser pour chaque pas de gradient."],
+["scaling","Mise à l'échelle",2,"c2-s-scale","Remettre les features sur des échelles comparables, notamment pour que la descente converge."],
+["poly","Features polynomiales",2,"c2-s-poly","Obtenir une courbe avec un modèle linéaire en ajoutant x², x³… comme features."],
+["reg","Ridge et Lasso",2,"c2-s-reg","Régularisation : pénalité L2 (Ridge) ou L1 (Lasso) sur la taille des coefficients."],
+["pipe","Pipeline",2,"c2-s-recipe","Enchaîner préparation et modèle, ajustés d'un bloc sur le train seulement."],
+
+["logreg","Régression logistique",3,"c3-s-model","Une droite passée dans la sigmoïde : un classifieur qui donne une probabilité."],
+["sigmoid","Sigmoïde",3,"c3-s-sig","σ(z) = 1/(1+e⁻ᶻ), qui écrase un score dans ]0, 1[."],
+["logloss","Log-loss",3,"c3-s-loss1","Perte qui punit lourdement les erreurs commises avec assurance."],
+["odds","Cote (odds)",3,"c3-s-odds","Interpréter un coefficient : exp(w) multiplie la cote quand la feature augmente de 1."],
+["thr","Seuil de décision",3,"c3-s-thr","Probabilité au-delà de laquelle on prédit la classe 1 ; à choisir selon les coûts."],
+["softmax","Softmax",3,"c3-s-multi","Généralisation de la sigmoïde à plus de deux classes."],
+["C","Hyperparamètre C",3,"c3-s-reg","Inverse de la force de régularisation : petit C = pénalité forte."],
+
+["cm","Matrice de confusion",4,"c4-s-cm","Tableau croisant vraies classes et classes prédites : VP, FP, VN, FN."],
+["pr","Précision et rappel",4,"c4-s-pr","Précision : fiabilité des alertes. Rappel : part des positifs retrouvés. Deux questions différentes."],
+["f1","Score F1",4,"c4-s-f1","Moyenne harmonique de la précision et du rappel."],
+["roc","Courbe ROC et AUC",4,"c4-s-roc","Taux de vrais positifs contre taux de faux positifs pour tous les seuils d'un coup."],
+["prc","Courbe précision-rappel",4,"c4-s-prc","Plus informative que la ROC quand les positifs sont rares."],
+["costthr","Seuil selon le coût",4,"c4-s-cost","Choisir le seuil qui minimise le coût réel des faux positifs et des faux négatifs."],
+["imb","Classes déséquilibrées",4,"c4-s-imb","Quand les positifs sont rares, l'accuracy trompe : il faut d'autres mesures."],
+["macro","Moyennes macro / micro",4,"c4-s-multi","Étendre les mesures à plus de deux classes."],
+
+["knn","k plus proches voisins",5,"c5-s-idea","Prédire d'après les k observations les plus ressemblantes. Pas d'entraînement : il mémorise."],
+["dist","Distance",5,"c5-s-dist","Mesurer la ressemblance entre deux observations (euclidienne, Manhattan…)."],
+["kch","Choix de k",5,"c5-s-k","Petit k : sur-apprentissage ; grand k : sous-apprentissage."],
+["scalers","Standardiser / normaliser",5,"c5-s-scalers","(x − moyenne)/écart-type, ou (x − min)/(max − min)."],
+["curse","Fléau de la dimension",5,"c5-s-dim","En grande dimension, tout est loin de tout : les distances perdent leur sens."],
+
+["bayes","Théorème de Bayes",6,"c6-s-bayes","Retourner une probabilité : P(cause | indice) à partir de P(indice | cause)."],
+["nb","Naive Bayes",6,"c6-s-naive","Classifieur bayésien avec l'hypothèse naïve d'indépendance des features."],
+["gnb","Naive Bayes gaussien",6,"c6-s-gauss","Une cloche (loi normale) par classe et par feature."],
+["bow","Sac de mots",6,"c6-s-bow","Transformer un texte en nombres en comptant les mots."],
+["mnb","Naive Bayes multinomial",6,"c6-s-multi","Version pour les fréquences de mots, très utilisée en classification de texte."],
+["laplace","Lissage de Laplace",6,"c6-s-laplace","Ajouter α à chaque compte pour éviter les probabilités nulles."],
+
+["tree","Arbre de décision",7,"c7-s-idea","Prédire par une suite de questions « feature ≤ seuil ? » qui découpent l'espace en rectangles."],
+["gini","Impureté de Gini",7,"c7-s-gini","1 − Σ pₖ² : mesure le mélange des classes dans un nœud."],
+["greedy","Construction gloutonne",7,"c7-s-greedy","Couper au meilleur endroit, puis recommencer dans chaque branche."],
+["prune","Élagage et profondeur",7,"c7-s-prune","Freiner la croissance de l'arbre (profondeur max, taille minimale des feuilles)."],
+["instab","Instabilité d'un arbre",7,"c7-s-instab","Un petit changement des données peut produire un arbre très différent."],
+["imp","Importance des variables",7,"c7-s-imp","Quelles features l'arbre utilise-t-il, et avec quel gain."],
+
+["boot","Bootstrap",8,"c8-s-boot","Fabriquer de nouveaux échantillons en tirant avec remise dans les données."],
+["bag","Bagging",8,"c8-s-bag","Moyenner des modèles entraînés sur des échantillons bootstrap : réduit la variance."],
+["rf","Forêt aléatoire",8,"c8-s-rf","Bagging d'arbres avec tirage aléatoire des features à chaque nœud pour décorréler les arbres."],
+["oob","Out-of-bag",8,"c8-s-boot","Observations non tirées dans un bootstrap : une validation gratuite."],
+["perm","Importance par permutation",8,"c8-s-perm","Baisse du score quand on mélange une feature, mesurée sur des données non vues."],
+["boost","Boosting",8,"c8-s-boost","Ajouter de petits arbres en série, chacun corrigeant les erreurs des précédents."],
+
+["svm","SVM et marge maximale",9,"c9-s-margin","Parmi toutes les droites qui séparent, choisir celle avec la marge la plus large."],
+["sv","Vecteurs de support",9,"c9-s-sv","Les points sur ou dans la marge, seuls à déterminer la frontière."],
+["soft","Marge souple",9,"c9-s-soft","Accepter quelques erreurs, réglées par le paramètre C."],
+["hinge","Perte charnière",9,"c9-s-hinge","max(0, 1 − y f(x)), la perte des SVM, cousine de la log-loss."],
+["kernel","Astuce du noyau",9,"c9-s-lift","Calculer un produit scalaire dans un espace augmenté sans y aller."],
+["rbf","Noyau RBF et γ",9,"c9-s-rbf","Noyau gaussien : γ règle la portée de l'influence de chaque point."],
+
+["kfold","Validation croisée k plis",10,"c10-s-kfold","Répéter le découpage train/validation sur k plis et moyenner."],
+["strat","Stratification",10,"c10-s-strat","Garder les proportions de chaque classe dans chaque pli."],
+["grid","Recherche sur grille",10,"c10-s-grid","Essayer toutes les combinaisons d'hyperparamètres par validation croisée."],
+["rand","Recherche aléatoire",10,"c10-s-random","Tirer des combinaisons au hasard : souvent plus efficace qu'une grille."],
+["nested","Validation imbriquée",10,"c10-s-nested","Réglage dans une boucle interne, évaluation dans une boucle externe : score non optimiste."],
+["lc","Courbes d'apprentissage",10,"c10-s-lc","Le score selon la taille des données : faut-il en collecter plus ?"],
+["vc","Courbe de validation",10,"c10-s-vc","Le score selon la valeur d'un hyperparamètre : repérer le sur- et le sous-apprentissage."],
+
+["clus","Clustering",11,"c11-s-unsup","Regrouper des individus semblables, sans étiquettes."],
+["km","K-means",11,"c11-s-kmeans","Alterner affectation au centroïde le plus proche et recalcul des centroïdes."],
+["inertia","Inertie",11,"c11-s-inertia","Somme des carrés des distances aux centres : ce que K-means minimise."],
+["elbow","Coude et silhouette",11,"c11-s-elbow","Deux méthodes pour choisir K : coude de l'inertie, coefficient de silhouette."],
+["dbscan","DBSCAN",11,"c11-s-dbscan","Clustering par densité, qui détecte aussi le bruit."],
+["hier","Classification hiérarchique",11,"c11-s-hier","Fusions successives des groupes, résumées par un dendrogramme."],
+
+["pca","ACP",12,"c12-s-idea","Résumer les données par de nouveaux axes de variance maximale."],
+["varexp","Variance expliquée",12,"c12-s-scree","Part de la variance portée par chaque composante ; l'éboulis aide à choisir leur nombre."],
+["dimred","Réduction de dimension",12,"c12-s-viz","Passer de 13 ou 64 dimensions à 2 pour voir, ou à k pour compresser."],
+
+["neuron","Neurone",13,"c13-s-neuron","Une somme pondérée suivie d'une fonction d'activation."],
+["act","Fonction d'activation",13,"c13-s-neuron","Non-linéarité appliquée par un neurone : sigmoïde, tanh, ReLU."],
+["xor","Problème du XOR",13,"c13-s-xor","Aucune droite ne le sépare ; une couche cachée le résout."],
+["mlp","Perceptron multicouche",13,"c13-s-mlp","Des couches de neurones empilées : entrée, couches cachées, sortie."],
+["bp","Rétropropagation",13,"c13-s-backprop","Calcul de tous les gradients du réseau par la règle de la chaîne."],
+["deep","Deep learning",13,"c13-s-deep","Réseaux profonds aux couches spécialisées : convolutions pour l'image, séquences pour le texte."]
+];
+const E=[
+["ml","sup","p"],["ml","unsup","p"],["ml","rl","p"],["model","sup","p"],["feat","sup","p"],["sup","classif","v"],["sup","regr","v"],
+["dq","feat","p"],["feat","enc","p"],["split","overfit","e"],["leak","split","l"],["overfit","biasvar","p"],["baseline","r2","p"],["baseline","cm","p"],["baseline","imb","p"],
+["regr","linreg","v"],["model","linreg","p"],["linreg","cost","p"],["cost","gd","p"],["cost","normal","p"],["gd","lr","p"],["scaling","gd","c"],["gd","sgd","v"],
+["mse","linreg","e"],["r2","linreg","e"],["resid","linreg","e"],["poly","linreg","v"],["reg","linreg","c"],["reg","overfit","c"],
+["pipe","scaling","p"],["pipe","leak","c"],
+["classif","logreg","v"],["linreg","logreg","p"],["sigmoid","logreg","p"],["logloss","logreg","p"],["gd","logreg","p"],["logreg","odds","p"],["logreg","thr","p"],
+["softmax","logreg","v"],["C","reg","v"],["C","logreg","c"],["C","overfit","c"],
+["classif","cm","p"],["cm","pr","p"],["pr","f1","p"],["thr","roc","p"],["roc","prc","v"],["prc","imb","c"],["costthr","thr","c"],["macro","cm","v"],["imb","cm","l"],
+["classif","knn","v"],["dist","knn","p"],["kch","knn","p"],["kch","overfit","c"],["scalers","knn","c"],["scalers","scaling","v"],["curse","knn","l"],
+["bayes","nb","p"],["classif","nb","v"],["nb","gnb","v"],["nb","mnb","v"],["bow","mnb","p"],["laplace","mnb","c"],
+["classif","tree","v"],["gini","tree","p"],["greedy","tree","p"],["prune","tree","c"],["prune","overfit","c"],["instab","tree","l"],["imp","tree","e"],
+["tree","boot","p"],["boot","bag","p"],["bag","instab","c"],["bag","biasvar","c"],["bag","rf","p"],["rf","tree","v"],["oob","boot","p"],["oob","rf","e"],["perm","imp","c"],["perm","rf","e"],["tree","boost","p"],["gd","boost","p"],
+["classif","svm","v"],["sv","svm","p"],["soft","svm","v"],["hinge","svm","p"],["hinge","logloss","v"],["kernel","svm","c"],["rbf","kernel","v"],["scaling","svm","p"],["C","soft","p"],["poly","kernel","p"],
+["split","kfold","p"],["kfold","strat","v"],["kfold","grid","p"],["grid","rand","v"],["nested","grid","c"],["lc","overfit","e"],["vc","overfit","e"],["lc","kfold","p"],["pipe","kfold","p"],["kfold","leak","c"],
+["unsup","clus","p"],["clus","km","v"],["dbscan","clus","v"],["hier","clus","v"],["dist","km","p"],["km","inertia","p"],["inertia","elbow","p"],["elbow","km","e"],["dbscan","km","c"],
+["unsup","pca","p"],["pca","varexp","p"],["varexp","pca","e"],["pca","dimred","v"],["dimred","curse","c"],["scalers","pca","p"],["pipe","pca","p"],
+["logreg","neuron","p"],["act","neuron","p"],["sigmoid","act","v"],["neuron","mlp","p"],["xor","mlp","p"],["mlp","bp","p"],["gd","bp","p"],["deep","mlp","v"],["deep","ml","v"],["overfit","mlp","l"],["reg","mlp","c"]
+];
+
+/* ===== Construction ===== */
+const byId={};
+const nodes=N.map(([id,label,ch,slide,desc])=>{const n={id,label,ch,slide,desc,fam:famOf(ch),x:0,y:0,vx:0,vy:0,deg:0,fixed:false};byId[id]=n;return n;});
+const edges=E.map(([s,t,k])=>{if(!byId[s]||!byId[t])throw new Error("arête inconnue "+s+"→"+t);return {s:byId[s],t:byId[t],k};});
+edges.forEach(e=>{e.s.deg++;e.t.deg++;});
+nodes.forEach(n=>{n.r=6+Math.min(9,Math.sqrt(n.deg)*2.3);});
+const adj={};nodes.forEach(n=>adj[n.id]=[]);
+edges.forEach(e=>{adj[e.s.id].push({n:e.t,k:e.k,dir:"out"});adj[e.t.id].push({n:e.s,k:e.k,dir:"in"});});
+
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const svg=$("#g"),vp=$("#vp"),eg=$("#eg"),ng=$("#ng"),defs=$("#defs");
+const el=(t,a,p)=>{const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x;};
+
+Object.entries(KIND).forEach(([k,v])=>{const m=el("marker",{id:"a-"+k,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"6",markerHeight:"6",orient:"auto-start-reverse"},defs);el("path",{d:"M0 1 L10 5 L0 9 z",fill:v.col},m);});
+edges.forEach(e=>{const K=KIND[e.k];e.el=el("path",{class:"edge",stroke:K.col,"stroke-dasharray":K.dash,"marker-end":"url(#a-"+e.k+")"},eg);});
+nodes.forEach(n=>{
+  const g=el("g",{class:"node",tabindex:"0",role:"button","aria-label":n.label+", chapitre "+n.ch},ng);
+  el("circle",{r:n.r,fill:FAM[n.fam].c},g);
+  const t=el("text",{x:n.r+4,y:4},g);t.textContent=n.label;
+  n.el=g;
+  g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(n.id);}});
+});
+
+/* ===== Légende / filtres ===== */
+const bar=$("#bar");
+const fams=Object.keys(FAM);
+const famOn={};fams.forEach(f=>famOn[f]=true);
+fams.forEach(f=>{
+  const b=document.createElement("button");b.className="chip";b.type="button";b.setAttribute("aria-pressed","true");
+  b.innerHTML='<i style="background:'+FAM[f].c+'"></i>'+FAM[f].n;
+  b.onclick=()=>{famOn[f]=!famOn[f];b.setAttribute("aria-pressed",famOn[f]);applyFilter();};
+  bar.appendChild(b);
+});
+const kd=document.createElement("div");kd.className="kinds";
+Object.values(KIND).forEach(v=>{kd.insertAdjacentHTML("beforeend",'<span><svg viewBox="0 0 26 8"><line x1="0" y1="4" x2="26" y2="4" stroke="'+v.col+'" stroke-width="2" stroke-dasharray="'+v.dash+'"/></svg>'+v.n+'</span>');});
+bar.appendChild(kd);
+
+/* ===== Simulation de forces ===== */
+let W=800,H=600;
+function size(){const r=svg.getBoundingClientRect();W=r.width;H=r.height;}
+size();
+const anchor={};
+const POS={F:[-600,-260],R:[0,-290],E:[600,-260],U:[-600,300],A:[0,300],N:[600,300]};
+fams.forEach(f=>{anchor[f]={x:POS[f][0],y:POS[f][1]};});
+nodes.forEach(n=>{const a=anchor[n.fam];n.x=a.x+(Math.random()-.5)*160;n.y=a.y+(Math.random()-.5)*160;});
+let alpha=1,drag=null,pan=null,moved=false;
+function tick(){
+  const A=alpha;
+  for(let i=0;i<nodes.length;i++){const a=nodes[i];
+    for(let j=i+1;j<nodes.length;j++){const b=nodes[j];const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy+.01;
+      if(d2<160000){const d=Math.sqrt(d2),f=(18000/d2)*A,fx=dx/d*f,fy=dy/d*f;a.vx-=fx;a.vy-=fy;b.vx+=fx;b.vy+=fy;
+        const m=a.r+b.r+60;if(d<m){const p=(m-d)/d*.12;a.vx-=dx*p;a.vy-=dy*p;b.vx+=dx*p;b.vy+=dy*p;}}}}
+  edges.forEach(e=>{const a=e.s,b=e.t,dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=(d-100)*(a.fam===b.fam?.02:.002)*A;
+    a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f;});
+  nodes.forEach(n=>{const an=anchor[n.fam];n.vx+=(an.x-n.x)*.011*A;n.vy+=(an.y-n.y)*.011*A;
+    if(n.fixed){n.vx=0;n.vy=0;}else{n.vx*=.78;n.vy*=.78;n.x+=n.vx;n.y+=n.vy;}});
+  alpha*=.985;
+}
+function path(e){const a=e.s,b=e.t,dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/d,uy=dy/d;
+  const x1=a.x+ux*a.r,y1=a.y+uy*a.r,x2=b.x-ux*(b.r+2),y2=b.y-uy*(b.r+2);
+  const mx=(x1+x2)/2-uy*d*.07,my=(y1+y2)/2+ux*d*.07;return "M"+x1+" "+y1+" Q"+mx+" "+my+" "+x2+" "+y2;}
+function draw(){
+  edges.forEach(e=>e.el.setAttribute("d",path(e)));
+  nodes.forEach(n=>n.el.setAttribute("transform","translate("+n.x+" "+n.y+")"));
+}
+function loop(){if(alpha>.004||drag){tick();draw();}requestAnimationFrame(loop);}
+for(let i=0;i<400;i++)tick();
+alpha=.25;draw();
+
+/* ===== Vue (zoom / déplacement) ===== */
+let view={x:0,y:0,k:1};
+function fit(){size();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  nodes.forEach(n=>{if(!famOn[n.fam])return;x0=Math.min(x0,n.x-n.r);x1=Math.max(x1,n.x+n.r+100);y0=Math.min(y0,n.y-n.r);y1=Math.max(y1,n.y+n.r);});
+  if(x0>x1)return;
+  const k=Math.min(W/(x1-x0+80),H/(y1-y0+80),1.6);view={k,x:W/2-(x0+x1)/2*k,y:H/2-(y0+y1)/2*k};apply();}
+function apply(){vp.setAttribute("transform","translate("+view.x+" "+view.y+") scale("+view.k+")");}
+function zoomAt(f,cx,cy){const k=Math.max(.25,Math.min(4,view.k*f)),r=k/view.k;view.x=cx-(cx-view.x)*r;view.y=cy-(cy-view.y)*r;view.k=k;apply();}
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top);},{passive:false});
+$("#zin").onclick=()=>zoomAt(1.25,W/2,H/2);
+$("#zout").onclick=()=>zoomAt(.8,W/2,H/2);
+$("#reset").onclick=()=>{$("#q").value="";select(null);fit();};
+
+const pt=e=>{const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left-view.x)/view.k,y:(e.clientY-r.top-view.y)/view.k};};
+svg.addEventListener("pointerdown",e=>{moved=false;const g=e.target.closest(".node");
+  if(g){drag=nodes.find(n=>n.el===g);drag.fixed=true;}else{pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};svg.classList.add("pan");}
+  svg.setPointerCapture(e.pointerId);});
+svg.addEventListener("pointermove",e=>{
+  if(drag){const p=pt(e);if(Math.abs(p.x-drag.x)+Math.abs(p.y-drag.y)>3)moved=true;drag.x=p.x;drag.y=p.y;alpha=Math.max(alpha,.2);draw();}
+  else if(pan){if(Math.abs(e.clientX-pan.x)+Math.abs(e.clientY-pan.y)>3)moved=true;view.x=pan.vx+e.clientX-pan.x;view.y=pan.vy+e.clientY-pan.y;apply();}});
+svg.addEventListener("pointerup",()=>{
+  if(drag){const n=drag;n.fixed=false;drag=null;if(!moved)select(n.id);}
+  else if(pan){pan=null;svg.classList.remove("pan");if(!moved)select(null);}});
+
+/* ===== Sélection, survol, recherche ===== */
+let sel=null;
+function neighbours(id){const s=new Set([id]);adj[id].forEach(a=>s.add(a.n.id));return s;}
+function paint(focus){
+  const nb=focus?neighbours(focus):null;
+  nodes.forEach(n=>{n.el.classList.toggle("dim",!!nb&&!nb.has(n.id));n.el.classList.toggle("sel",n.id===sel);});
+  edges.forEach(e=>{const on=focus&&(e.s.id===focus||e.t.id===focus);e.el.classList.toggle("hi",!!on);e.el.classList.toggle("dim",!!focus&&!on);});
+}
+nodes.forEach(n=>{
+  n.el.addEventListener("pointerenter",()=>{if(!sel&&!drag)paint(n.id);});
+  n.el.addEventListener("pointerleave",()=>{if(!sel&&!drag)paint(null);});
+});
+
+const panel=$("#panel");
+function home(){
+  const perFam=fams.map(f=>'<li><button data-f="'+f+'"><span class="k" style="color:'+FAM[f].c+'">●</span><span class="n">'+FAM[f].n+" — "+nodes.filter(n=>n.fam===f).length+" concepts</span></button></li>").join("");
+  panel.innerHTML='<h2>Carte du cours</h2><p class="hint">Cliquez sur un concept pour voir sa définition, ses liens et la diapo correspondante. Glissez un nœud pour le déplacer, la molette zoome, le fond se déplace.</p>'+
+   '<div class="stats"><div><b>'+nodes.length+'</b><span>concepts</span></div><div><b>'+edges.length+'</b><span>liens</span></div><div><b>13</b><span>chapitres</span></div></div>'+
+   '<h3>Concepts les plus connectés</h3><ul>'+[...nodes].sort((a,b)=>b.deg-a.deg).slice(0,8).map(n=>'<li><button data-id="'+n.id+'"><span class="k">'+n.deg+' liens</span><span class="n">'+n.label+'</span></button></li>').join("")+'</ul>'+
+   '<h3>Filtrer par famille</h3><ul>'+perFam+'</ul>';
+}
+const ORDER=["a pour prérequis","prérequis de","variante de","a pour variante","évalue","est évalué par","corrige","est corrigé par","limite","est limité par"];
+function describe(n){
+  const rows=adj[n.id].map(a=>({n:a.n,txt:KIND[a.k][a.dir]})).sort((a,b)=>ORDER.indexOf(a.txt)-ORDER.indexOf(b.txt));
+  const f=FAM[n.fam];
+  panel.innerHTML='<span class="tag" style="background:'+f.c+'">Chapitre '+n.ch+' · '+f.n+'</span><h2>'+n.label+'</h2><p>'+n.desc+'</p>'+
+   '<a class="btn open" href="index.html#'+n.slide+'">Ouvrir la diapo du cours →</a>'+
+   '<h3>Liens ('+rows.length+')</h3><ul>'+rows.map(r=>'<li><button data-id="'+r.n.id+'"><span class="k">'+r.txt+'</span><span class="n">'+r.n.label+'</span></button></li>').join("")+'</ul>';
+}
+function select(id,center){
+  sel=id;
+  if(id){describe(byId[id]);if(center){const n=byId[id];view.k=Math.max(view.k,1);view.x=W/2-n.x*view.k;view.y=H/2-n.y*view.k;apply();}}else home();
+  paint(id);
+  history.replaceState(null,"",id?"#"+id:location.pathname+location.search);
+}
+panel.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.id)select(b.dataset.id,true);
+  else if(b.dataset.f){const f=b.dataset.f;fams.forEach(x=>famOn[x]=x===f);[...bar.querySelectorAll(".chip")].forEach((c,i)=>c.setAttribute("aria-pressed",famOn[fams[i]]));applyFilter();}});
+
+function applyFilter(){
+  nodes.forEach(n=>n.el.classList.toggle("hide",!famOn[n.fam]));
+  edges.forEach(e=>e.el.classList.toggle("hide",!famOn[e.s.fam]||!famOn[e.t.fam]));
+  fit();
+}
+$("#q").addEventListener("input",e=>{
+  const v=e.target.value.trim().toLowerCase();
+  nodes.forEach(n=>n.el.classList.toggle("match",!!v&&n.label.toLowerCase().includes(v)));
+  if(v){const m=nodes.filter(n=>n.label.toLowerCase().includes(v));
+    nodes.forEach(n=>n.el.classList.toggle("dim",!m.includes(n)));edges.forEach(x=>x.el.classList.add("dim"));
+    if(m.length===1)select(m[0].id,true);}
+  else paint(sel);
+});
+addEventListener("resize",size);
+
+home();
+fit();
+const h=location.hash.slice(1);
+if(h&&byId[h])select(h,true);
+loop();
+</script>
+</body>
+</html>
