@@ -4,8 +4,9 @@ Cours animé de Machine Learning en français, de la régression linéaire aux r
 
 **Conçu et réalisé par Sohaib Baroud et Soumia Chokri.**
 
-- **Cours** : [`index.html`](index.html), treize chapitres de diapositives à lire ou à présenter pas à pas, avec figures interactives, quiz, exercices corrigés et annexes.
-- **Graphe de connaissances** : [`graphe.html`](graphe.html), 94 concepts et 130 liens (prérequis, variantes, mesures, remèdes), chacun renvoyant à sa diapo.
+- Le [cours interactif](index.html) contient 13 chapitres, 140 questions expliquées, des exercices Python, un projet Télécom et des annexes.
+- La [carte des notions](graphe.html) relie 100 concepts par 142 liens. Elle est aussi intégrée dans le cours autonome.
+- Le [bilan et le plan de refonte](REFONTE.md) précisent les choix pédagogiques, les contrôles et les prochaines évaluations.
 
 ## Contenu
 
@@ -24,18 +25,24 @@ Cours animé de Machine Learning en français, de la régression linéaire aux r
 | 11 | Clustering |
 | 12 | Analyse en composantes principales |
 | 13 | Réseaux de neurones |
-| Annexes | Rappels de maths et de Python, notations, glossaire français-anglais |
+| Projet Télécom | Cadrage, classement sous contrainte, validation et rapport sur 20 points |
+| Annexes | Maths, Python, notations, glossaire français-anglais, guide de choix et bibliographie |
 
 ## Utiliser le cours
 
-- **Lecture** : un chapitre à la fois. Le menu en haut permet de changer de chapitre ou de sauter à une diapo ; les boutons en bas de page mènent au chapitre précédent ou suivant.
-- **Présentation** : le bouton « Présenter » affiche une diapo à la fois. `→`, `Espace` ou un clic pour avancer, `←` pour reculer, `Échap` pour quitter.
-- **Lien direct** : l'adresse garde le chapitre ou la diapo affichés (par exemple `index.html#c9-s-rbf`).
+- Commencez par le [diagnostic](index.html#c0-diag) ou le [premier calcul](index.html#c0-s-premier). Le [guide de choix](index.html#ax-s-choix) aide à retrouver une méthode.
+- Utilisez la touche `/` pour chercher une notion dans les chapitres, le projet et les annexes. Chaque section possède un lien direct, par exemple [le noyau RBF](index.html#c9-s-rbf).
+- En présentation, avancez avec `→`, `Espace` ou un clic. Reculez avec `←` et quittez avec `Échap`. Les figures restent manipulables.
+- La lecture et les réponses aux quiz sont mémorisées par le navigateur si le stockage local est disponible. Chaque quiz peut être réinitialisé séparément.
 
 ## En local
 
-Aucune installation : ouvrez `index.html` dans un navigateur (la connexion Internet sert seulement à charger la police IBM Plex).
+Ouvrez `index.html` dans un navigateur. Le cours, la carte intégrée, les quiz et les téléchargements fonctionnent hors ligne. Les simulations et la présentation nécessitent JavaScript.
+
+Pour les travaux pratiques, téléchargez les notebooks depuis les exercices et le [projet](index.html#pr-s-sujet). Le [guide](index.html#c0-s-guide) explique comment installer Python et les bibliothèques. Les versions originales des chapitres 2, 6, 7, 8 et 10 et du projet chargent des données externes. Le bouton **Corrigé hors ligne · simulation** permet de travailler sans ces fichiers. Les scores attendus sur les données originales ne s’appliquent pas aux simulations.
 
 ## Mettre à jour le graphe
 
-Les concepts et les liens sont déclarés en tête du script de [`graphe.html`](graphe.html) (tableaux `N` et `E`). Chaque concept pointe vers l'identifiant d'une diapo de `index.html`.
+Les tableaux `N` et `E` de [graphe.html](graphe.html) décrivent les notions et leurs relations. Chaque destination doit exister dans `index.html`. Lors d’une mise à jour, synchronisez aussi le document embarqué dans la constante `GRAPHE` du cours. Vérifiez l’ouverture d’une notion depuis les deux cartes.
+
+Pour contrôler les ancres, les scripts, les exercices et la cohérence des deux cartes après une modification, lancez `node tests/verifier.cjs` dans ce dossier. Ce test utilise uniquement les modules intégrés à Node.js.
